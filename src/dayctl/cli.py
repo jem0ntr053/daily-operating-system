@@ -319,7 +319,9 @@ def push_day(day_str, local, remote) -> None:
 
 
 def pull_day(day_str, local, remote) -> None:
-    """Copy a day from remote backend to local backend."""
+    """Copy an existing day from remote backend to local backend."""
+    if not remote.exists(day_str):
+        raise SystemExit(f"No remote day {day_str} to pull")
     plan = remote.load_plan(day_str)
     local.save_plan(plan)
 
