@@ -34,21 +34,19 @@ def resolve_date(raw: str | None) -> str | None:
         return date.today().isoformat()
     if low == "yesterday":
         return (date.today() - timedelta(days=1)).isoformat()
-    # Relative offset: -1, -2, etc.
-    if low.startswith("-") and low[1:].isdigit():
-        return (date.today() - timedelta(days=int(low[1:]))).isoformat()
     # Day name: monday, tue, etc. — most recent occurrence
     if low in _DAY_NAMES:
         target_dow = _DAY_NAMES[low]
         today = date.today()
         diff = (today.weekday() - target_dow) % 7
         return (today - timedelta(days=diff)).isoformat()
-    # Validate YYYY-MM-DD format
     try:
-        date.fromisoformat(raw)
-    except ValueError:
+        # Relative offset: -1, -2, etc.
+        if low.startswith("-") and low[1:].isdigit():
+            return (date.today() - timedelta(days=int(low[1:]))).isoformat()
+        return date.fromisoformat(raw).isoformat()
+    except (ValueError, OverflowError):
         raise SystemExit(f"Invalid date '{raw}'. Use YYYY-MM-DD, 'today', 'yesterday', day name, or -N.")
-    return raw
 
 
 DATE_HELP = "Date: YYYY-MM-DD, 'today', 'yesterday', day name (mon-sunday), or -N (days ago)."
